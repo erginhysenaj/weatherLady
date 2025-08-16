@@ -6,7 +6,10 @@ package dao;
 import entity.WeatherData;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
+import org.hibernate.query.Query;
 import util.HibernateUtil;
+
+import java.util.List;
 
 public class WeatherDAO {
 
@@ -26,6 +29,25 @@ public class WeatherDAO {
 
         transaction.commit(); //eshte nje hap i rendesishem sepse siguron qe ndryshimet e bera
         //jane ruajtur ne databaze
+
+    }
+    //metode  qe merr te dhenat e motit per nje qytet te dhen
+    public List<WeatherData> getWeatherDataByLocation(String city , String country){
+        Session session= HibernateUtil.getSession();
+        Transaction transaction= session.beginTransaction();
+
+        //query per te marr te dhenat e motit per qytetin dhe vendin
+        // qe kemi vendos. Kjo metode ekzektuton nje HQL(Hibernate Query Language)
+        String hql="From WeatherData wd WHERE wd.location.city =: city AND wd.location.country";
+        // krijo nje query qe eshte e bazuar ne hql dhe ekzekuton ne entitetin WeatherData
+        Query<WeatherData> query= session.createQuery(hql, WeatherData.class);
+        query.setParameter("city", city);
+        query.setParameter("country",country);
+
+        List<WeatherData> weatherDataList=query.list(); //kthimi ne list te dhenave
+        transaction.commit();
+
+        return weatherDataList;
 
     }
 }
